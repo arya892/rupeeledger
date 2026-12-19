@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F2EB">
+  <title>RupeeLedger — Warm Minimal Home Preview</title>
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .preview-banner {
+      background: var(--sage-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.2px;
+    }
+    .phone-frame {
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 18px 18px 24px;
+    }
+    .mode-switch {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="preview-banner">Home Screen Design Preview · Warm Minimal with Sage Green (Sample Display Figures Only)</div>
+    <div class="mode-switch">
+      <button class="chip active" id="btn-light">Light · Warm Cream</button>
+      <button class="chip" id="btn-dark">Dark · Warm Charcoal</button>
+    </div>
+
+    <div class="stack">
+      <!-- Greeting Header -->
+      <div class="topbar" style="margin-bottom:2px">
+        <div>
+          <h1>Hello, Arya</h1>
+          <p>SBI  •• 4321  ·  Personal Ledger</p>
+        </div>
+        <span class="pill pill-green"><span class="mini-dot-row"><span class="status-dot"></span>Balanced</span></span>
+      </div>
+
+      <!-- A. Total Account Balance -->
+      <div class="card hero">
+        <div class="card-head">
+          <span class="eyebrow">Total Account Balance</span>
+          <button class="btn-link">Reconcile</button>
+        </div>
+        <div class="amount-hero">₹14,850.00</div>
+        <p class="card-sub">Actual tracked bank funds  ·  Excludes rewards &amp; pending earnings</p>
+        <div class="sub-strip">
+          <span style="color:var(--muted)">Unallocated bank funds</span>
+          <span style="font-weight:600;display:inline-flex;align-items:center;gap:6px">₹1,350 <span class="c-primary">⇄</span></span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" style="flex:1">+ Income</button>
+          <button class="btn btn-outline" style="flex:1"><span class="c-expense">↗</span> Expense</button>
+        </div>
+      </div>
+
+      <!-- B. Total Gained & Total Spent -->
+      <div class="grid-2">
+        <div class="card gained">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge-dot" style="background:color-mix(in srgb, var(--income) 14%, transparent);color:var(--income)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg>
+            </span>
+            <span class="card-sub" style="font-weight:500">Total Gained</span>
+          </div>
+          <div class="amount-lg c-income" style="margin-top:14px">₹18,200</div>
+          <div class="hint" style="margin-top:3px">Actual bank inflows</div>
+        </div>
+        <div class="card spent">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge-dot" style="background:color-mix(in srgb, var(--expense) 13%, transparent);color:var(--expense)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </span>
+            <span class="card-sub" style="font-weight:500">Total Spent</span>
+          </div>
+          <div class="amount-lg c-expense" style="margin-top:14px">₹3,350</div>
+          <div class="hint" style="margin-top:3px">Actual expenses</div>
+        </div>
+      </div>
+
+      <!-- C. Mother's Savings (Soft Beige Protected Card) -->
+      <div class="card mother">
+        <div class="card-head">
+          <div class="card-title-group">
+            <div class="icon-box icon-box-soft" style="color:var(--mother)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </div>
+            <div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="card-title">Mother's Savings</span>
+                <span class="c-mother" style="display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;stroke-width:1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              </div>
+              <div class="card-sub">Protected savings · Not pocket money</div>
+            </div>
+          </div>
+          <button class="btn-link" style="color:var(--mother)">+ Add</button>
+        </div>
+        <div class="amount-lg" style="margin-top:18px">₹8,000</div>
+        <div class="stats-row">
+          <div class="stat"><div class="lbl">Contributions</div><div class="val c-income">₹8,000</div></div>
+          <div class="stat" style="text-align:right"><div class="lbl">Withdrawals</div><div class="val">₹0</div></div>
+        </div>
+        <hr class="divider">
+        <div class="row-kv" style="font-size:12px"><span class="k">Goal  ·  Future Reserve</span><span class="v c-mother">53%</span></div>
+        <div class="progress-track" style="margin-top:5px;background:color-mix(in srgb, var(--surface) 65%, transparent)"><div class="progress-fill" style="width:53%;background:var(--mother)"></div></div>
+      </div>
+
+      <!-- D. My Savings (Pale Sage Green Protected Card) -->
+      <div class="card savings">
+        <div class="card-head">
+          <div class="card-title-group">
+            <div class="icon-box icon-box-soft" style="color:var(--primary)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5Z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>
+            </div>
+            <div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="card-title">My Savings</span>
+                <span class="c-primary" style="display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;stroke-width:1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              </div>
+              <div class="card-sub">Personal earnings  ·  Independent savings</div>
+            </div>
+          </div>
+          <button class="btn-link">+ Add</button>
+        </div>
+        <div class="amount-lg" style="margin-top:18px">₹4,200</div>
+        <div class="stats-row">
+          <div class="stat"><div class="lbl">Contributions</div><div class="val c-income">₹4,500</div></div>
+          <div class="stat" style="text-align:right"><div class="lbl">Withdrawals</div><div class="val">₹300</div></div>
+        </div>
+        <hr class="divider">
+        <div class="row-kv" style="font-size:12px"><span class="k">Goal  ·  Personal Cushion</span><span class="v c-primary">42%</span></div>
+        <div class="progress-track" style="margin-top:5px;background:color-mix(in srgb, var(--surface) 65%, transparent)"><div class="progress-fill" style="width:42%;background:var(--primary)"></div></div>
+      </div>
+
+      <!-- E. Available to Spend (Warm Ivory + Muted Olive) -->
+      <div class="card spending">
+        <div class="card-head">
+          <div class="card-title-group">
+            <div class="icon-box" style="background:var(--olive-soft);color:var(--blue)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Available to Spend</div>
+              <div class="card-sub">Everyday spending allocation</div>
+            </div>
+          </div>
+          <button class="btn-link" style="color:var(--blue)">+ Allocate</button>
+        </div>
+        <div class="amount-lg c-blue" style="margin-top:16px">₹1,300</div>
+        <div class="progress-track"><div class="progress-fill" style="width:72%;background:var(--blue)"></div></div>
+        <div class="stats-row">
+          <div class="stat"><div class="lbl">Allocated</div><div class="val">₹4,650</div></div>
+          <div class="stat" style="text-align:center"><div class="lbl">Spent</div><div class="val c-expense">₹3,350</div></div>
+          <div class="stat" style="text-align:right"><div class="lbl">Remaining</div><div class="val c-blue">₹1,300</div></div>
+        </div>
+      </div>
+
+      <!-- Micro-Earnings Shortcut (Off-Bank) -->
+      <div class="card linen clickable">
+        <div class="card-head">
+          <div class="card-title-group">
+            <div class="icon-box" style="background:var(--surface);color:var(--primary)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
+            </div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px"><span class="card-title">Micro-Earnings</span><span class="pill pill-neutral">Off-Bank</span></div>
+              <div class="card-sub">Wallet ₹145  ·  Pending ₹40  ·  Lifetime ₹620</div>
+            </div>
+          </div>
+          <span style="color:var(--muted);font-size:18px">›</span>
+        </div>
+      </div>
+
+      <!-- F. Recent Transactions -->
+      <div class="section-head">
+        <h2>Recent Transactions</h2>
+        <button class="btn-link">See all</button>
+      </div>
+      <div class="card" style="padding:14px 18px">
+        <div class="tx-row">
+          <div class="tx-ico" style="background:var(--gained-soft)"><span class="c-income">↓</span></div>
+          <div class="tx-body">
+            <div class="tx-title">Received from Mother</div>
+            <div class="tx-meta">From Mother · Today, 10:15 am · Mother's Savings</div>
+          </div>
+          <div class="tx-amt c-income">+₹2,000</div>
+        </div>
+        <div class="tx-row">
+          <div class="tx-ico" style="background:var(--spent-soft)"><span class="c-expense">↑</span></div>
+          <div class="tx-body">
+            <div class="tx-title">Local Grocery Store</div>
+            <div class="tx-meta">Groceries · Yesterday, 6:40 pm · Available to Spend</div>
+          </div>
+          <div class="tx-amt c-expense">-₹280</div>
+        </div>
+        <div class="tx-row">
+          <div class="tx-ico" style="background:var(--surface-var)"><span class="c-neutral">⇄</span></div>
+          <div class="tx-body">
+            <div class="tx-title">Moved to My Savings</div>
+            <div class="tx-meta">Savings Contribution · 17 Dec · Unallocated → My Savings</div>
+          </div>
+          <div class="tx-amt c-neutral">₹500</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Bottom Navigation -->
+  <nav class="bottom-nav" style="position:sticky;bottom:0;max-width:430px;margin:0 auto;display:flex">
+    <button class="active"><span class="ico">●</span><span>Home</span></button>
+    <button><span class="ico">○</span><span>Transactions</span></button>
+    <button><span class="ico">○</span><span>Analytics</span></button>
+    <button><span class="ico">○</span><span>Settings</span></button>
+  </nav>
+
+  <script>
+    const lBtn = document.getElementById('btn-light');
+    const dBtn = document.getElementById('btn-dark');
+    lBtn.onclick = () => { document.documentElement.setAttribute('data-theme', 'light'); lBtn.classList.add('active'); dBtn.classList.remove('active'); };
+    dBtn.onclick = () => { document.documentElement.setAttribute('data-theme', 'dark'); dBtn.classList.add('active'); lBtn.classList.remove('active'); };
+  </script>
+</body>
+</html>

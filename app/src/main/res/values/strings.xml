@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">RupeeLedger</string>
+    <string name="notification_listener_label">RupeeLedger Transaction Detector</string>
+    <string name="notification_channel_id">rupeeledger_detected_tx</string>
+    <string name="notification_channel_name">Detected Transactions</string>
+    <string name="notification_channel_desc">Alerts when RupeeLedger detects a financial transaction needing confirmation</string>
+</resources>
