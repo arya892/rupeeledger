@@ -1,6 +1,16 @@
-# RupeeLedger — Personal Finance Tracker (Native Android)
+# RupeeLedger — Personal Finance Tracker (Native Android + Web Companion)
 
-A native, offline-first Android application built with **Kotlin, Jetpack Compose, Material 3, Room, DataStore, Kotlin Coroutines/Flow, MVVM**, and **NotificationListenerService** for accurate Indian Rupee (`₹`) tracking.
+A native, offline-first Android application built with **Kotlin, Jetpack Compose, Material 3, Room (v2), DataStore, Kotlin Coroutines/Flow, MVVM**, and **NotificationListenerService** for accurate Indian Rupee (`₹`) tracking — styled in a cohesive **Warm Minimal + Sage Green** design system (`#F5F0E7` cream, `#E4E9D9` sage green, `#68735C` muted olive, `#292B22` deep earthy charcoal).
+
+## Live Web Links (GitHub Pages)
+
+> Enable once in **GitHub → Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)` → Save**.
+
+- **Web/PWA App (Laptop & Phone):** https://arya892.github.io/rupeeledger/web/
+- **Home Screen Design Preview:** https://arya892.github.io/rupeeledger/web/home-preview.html
+- **Wallets & Gift Cards Preview (with interactive donut chart):** https://arya892.github.io/rupeeledger/web/wallets-preview.html
+
+*(Note: Automatic SBI/UPI notification detection works only in the native Android APK; the web companion uses manual entry & reconciliation and shares the same v2 JSON backup format.)*
 
 ## Core Financial Guarantees
 
@@ -23,7 +33,9 @@ A native, offline-first Android application built with **Kotlin, Jetpack Compose
 - **Home Dashboard** (exact order): Total Account Balance → Total Gained & Total Spent → Mother's Savings → My Savings → Available to Spend → Micro-Earnings shortcut → Recent Transactions.
 - **Transactions**: Full ledger with search, time/type/category filters, daily grouping, edit, delete with confirmation, and pending alert review queue.
 - **Micro-Earnings**: Sources management, cash/wallet/points/gift-card tracking, daily/weekly/monthly totals, 30-day accumulation & platform breakdown charts, mark received, redeem as gift card, withdraw to bank (as transfer).
+- **Wallets & Gift Cards** *(separate off-bank module, Room v2 `MIGRATION_1_2`)*: Interactive tap-to-highlight circular donut chart, Amazon/Amazon Pay/Zomato/Myntra/Flipkart/BookMyShow + custom platforms, partial/full gift-card redemption, expiry tracking & reminders, searchable wallet history, value-over-time line chart, and monthly redemptions bar chart.
 - **Analytics**: Overview, Income, Expenses, Savings (growth curves + goals), and Micro-Earnings — zero fake income projections.
+- **Unit Tests**: 23/23 passing (`FinanceCalculatorTest`, `NotificationParserAndDuplicateTest`, `WalletCalculatorTest`).
 - **Savings Goals**: Optional goals linked to Mother's Savings or My Savings.
 - **Bank Balance Reconciliation**: Compare actual SBI balance against recorded balance, verify every rupee, create explicit adjustments (never silently alter history).
 - **Allocation Rules**: Optional source-based percentage or fixed-amount split rules.
