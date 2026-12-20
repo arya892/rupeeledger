@@ -882,7 +882,7 @@ function renderMicro(snap) {
       </div>`).join('')}
     <div class="section-head"><h2>Recent Entries</h2></div>
     <div class="card">
-      ${state.microEntries.length === 0 ? `<div class="empty"><div class="e-ico">🎁</div><div class="e-title">No micro-earnings logged yet</div><div class="e-sub">Tap + Log to record even ₹5 or ₹10 irregular earnings.</div></div>`
+      ${state.microEntries.length === 0 ? `<div class="empty"><div class="e-ico">🎁</div><div class="e-title">No micro-earnings logged yet</div><div class="e-sub">Log even ₹5 or ₹10 irregular earnings — you can create the source in the same step.</div><div style="margin-top:12px"><button class="btn btn-primary" id="act-add-me2">+ Log First Micro-Earning</button></div></div>`
         : [...state.microEntries].sort((a, b) => b.timestamp - a.timestamp).map((e) => `
           <div class="tx-row">
             <div class="tx-body">
@@ -1256,46 +1256,88 @@ function bindPageHandlers(snap) {
     openModal(`<h3>Add Earning Source</h3>
       <div class="field"><label>Platform / Source Name</label><input id="ms-name" placeholder="e.g. Google Opinion Rewards"></div>
       <div class="field"><label>Default Type</label><select id="ms-kind"><option value="CASH">Cash / Wallet</option><option value="REWARD_POINTS">Reward Points</option><option value="GIFT_CARD">Gift Card</option></select></div>
+      <div id="ms-err" class="err"></div>
       <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="ms-save">Save</button></div>`);
     document.getElementById('ms-save').onclick = () => {
       const name = document.getElementById('ms-name').value.trim();
-      if (!name) return;
+      if (!name) { document.getElementById('ms-err').textContent = 'Please enter a platform or source name.'; return; }
       state.microSources.push({ id: genId(), name, description: '', defaultKind: document.getElementById('ms-kind').value, createdAt: Date.now() });
       saveState(); closeModal(); toast('Source added'); render();
     };
   };
-  on('act-add-src', openAddSrc); on('act-add-src2', openAddSrc);
-  on('act-add-me', () => {
-    if (!state.microSources.length) { openAddSrc(); return; }
+  const openAddMicroEntry = () => {
+    const hasSources = state.microSources.length > 0;
+    const defaultSrcName = hasSources ? state.microSources[0].name : '';
     openModal(`<h3>Log Micro-Earning</h3>
-      <p class="hint" style="margin-bottom:10px">Kept strictly separate from your bank balance and savings.</p>
-      <div class="field"><label>Source</label><select id="me-src">${state.microSources.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
+      <p class="hint" style="margin-bottom:10px">Kept strictly separate from your bank balance and savings. You can type a new platform name directly or pick an existing one.</p>
+      <div class="field"><label>Source / Platform</label>
+        <input id="me-src-name" list="me-src-list" value="${esc(defaultSrcName)}" placeholder="e.g. Google Opinion Rewards, Surveys, Cashback">
+        <datalist id="me-src-list">${state.microSources.map((s) => `<option value="${esc(s.name)}">`).join('')}</datalist>
+        ${hasSources ? `<div class="chips" style="margin-top:6px">${state.microSources.map((s) => `<button type="button" class="chip" data-me-pick="${esc(s.name)}">${esc(s.name)}</button>`).join('')}</div>` : ''}
+      </div>
       <div class="field"><label>Type</label><select id="me-kind"><option value="CASH">Cash / Wallet</option><option value="REWARD_POINTS">Reward Points</option><option value="GIFT_CARD">Gift Card</option></select></div>
-      <div class="field"><label id="me-lbl">Amount (₹) — even ₹5 or ₹10</label><input id="me-val" inputmode="decimal" placeholder="10"></div>
-      <div class="field"><label>Description (optional)</label><input id="me-title"></div>
+      <div class="field"><label id="me-lbl">Amount (₹) — even ₹1, ₹5 or ₹10</label><input id="me-val" type="text" inputmode="decimal" placeholder="10"></div>
+      <div class="field"><label>Description (optional)</label><input id="me-title" placeholder="e.g. Short survey, daily bonus"></div>
       <div class="field"><label>Status</label><select id="me-st"><option value="RECEIVED">Received</option><option value="PENDING">Pending</option><option value="REDEEMED">Redeemed</option></select></div>
+      <div id="me-err" class="err"></div>
       <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="me-save">Save</button></div>`);
+    document.querySelectorAll('[data-me-pick]').forEach((chip) => chip.onclick = () => {
+      document.getElementById('me-src-name').value = chip.dataset.mePick;
+    });
     document.getElementById('me-kind').onchange = (e) => {
-      document.getElementById('me-lbl').textContent = e.target.value === 'REWARD_POINTS' ? 'Reward Points' : 'Amount (₹) — even ₹5 or ₹10';
+      const lbl = document.getElementById('me-lbl');
+      const val = document.getElementById('me-val');
+      if (e.target.value === 'REWARD_POINTS') {
+        lbl.textContent = 'Reward Points';
+        val.placeholder = '50';
+      } else {
+        lbl.textContent = 'Amount (₹) — even ₹1, ₹5 or ₹10';
+        val.placeholder = '10';
+      }
     };
     document.getElementById('me-save').onclick = () => {
-      const srcId = Number(document.getElementById('me-src').value);
+      const errEl = document.getElementById('me-err');
+      errEl.textContent = '';
+      const srcName = document.getElementById('me-src-name').value.trim();
+      if (!srcName) { errEl.textContent = 'Please enter a source or platform name (e.g. Survey App).'; return; }
       const kind = document.getElementById('me-kind').value;
       const status = document.getElementById('me-st').value;
-      const valRaw = document.getElementById('me-val').value;
-      const title = document.getElementById('me-title').value.trim() || 'Micro-earning';
+      const valRaw = document.getElementById('me-val').value.trim();
+      const title = document.getElementById('me-title').value.trim() || `${srcName} earning`;
+
+      let points = 0;
+      let paise = 0;
       if (kind === 'REWARD_POINTS') {
-        const pts = Math.floor(Number(valRaw) || 0);
-        if (pts <= 0) return;
-        state.microEntries.push({ id: genId(), sourceId: srcId, title, amountPaise: 0, points: pts, kind, status, timestamp: Date.now() });
+        points = Math.floor(Number(valRaw) || 0);
+        if (points <= 0) { errEl.textContent = 'Please enter a valid positive number of points.'; return; }
       } else {
-        const p = parseRupeesToPaise(valRaw);
-        if (!p || p <= 0) return;
-        state.microEntries.push({ id: genId(), sourceId: srcId, title, amountPaise: p, points: 0, kind, status, timestamp: Date.now(), redeemedAsGiftCardValuePaise: (kind === 'GIFT_CARD' || status === 'REDEEMED') ? p : 0 });
+        paise = parseRupeesToPaise(valRaw);
+        if (!paise || paise <= 0) { errEl.textContent = 'Please enter a valid amount greater than ₹0 (e.g. 5 or 10.50).'; return; }
       }
-      saveState(); closeModal(); toast('Micro-earning logged'); render();
+
+      // Find existing source (case-insensitive) or create it automatically in one step.
+      let src = state.microSources.find((s) => s.name.trim().toLowerCase() === srcName.toLowerCase());
+      if (!src) {
+        src = { id: genId(), name: srcName, description: '', defaultKind: kind, createdAt: Date.now() };
+        state.microSources.push(src);
+      }
+
+      state.microEntries.push({
+        id: genId(),
+        sourceId: src.id,
+        title,
+        amountPaise: paise,
+        points,
+        kind,
+        status,
+        timestamp: Date.now(),
+        redeemedAsGiftCardValuePaise: (kind === 'GIFT_CARD' || status === 'REDEEMED') ? paise : 0
+      });
+      saveState(); closeModal(); toast('Micro-earning logged!'); render();
     };
-  });
+  };
+  on('act-add-src', openAddSrc); on('act-add-src2', openAddSrc);
+  on('act-add-me', openAddMicroEntry); on('act-add-me2', openAddMicroEntry);
 
   document.querySelectorAll('[data-del-src]').forEach((b) => b.onclick = () => {
     const id = Number(b.dataset.delSrc);

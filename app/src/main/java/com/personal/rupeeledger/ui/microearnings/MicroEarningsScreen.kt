@@ -84,6 +84,7 @@ fun MicroEarningsScreen(
     onSaveSource: (MicroEarningSource) -> Unit,
     onDeleteSource: (MicroEarningSource) -> Unit,
     onSaveEntry: (MicroEarningEntry) -> Unit,
+    onSaveEntryWithSourceName: (String, MicroEarningEntry) -> Unit,
     onDeleteEntry: (Long) -> Unit,
     onMarkReceived: (MicroEarningEntry) -> Unit,
     onRedeemGiftCard: (MicroEarningEntry, Long) -> Unit,
@@ -131,6 +132,7 @@ fun MicroEarningsScreen(
         var name by remember { mutableStateOf(editingSource?.name.orEmpty()) }
         var desc by remember { mutableStateOf(editingSource?.description.orEmpty()) }
         var defaultKind by remember { mutableStateOf(editingSource?.defaultKind ?: MicroEarningKind.CASH) }
+        var srcErr by remember { mutableStateOf<String?>(null) }
         AlertDialog(
             onDismissRequest = { showAddSource = false; editingSource = null },
             title = { Text(if (editingSource != null) "Edit Source" else "Add Earning Source") },
@@ -138,7 +140,7 @@ fun MicroEarningsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = name,
-                        onValueChange = { name = it },
+                        onValueChange = { name = it; srcErr = null },
                         label = { Text("Platform / Source Name") },
                         placeholder = { Text("e.g. Google Opinion Rewards, Surveys") },
                         singleLine = true,
@@ -161,22 +163,25 @@ fun MicroEarningsScreen(
                             )
                         }
                     }
+                    srcErr?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 }
             },
             confirmButton = {
                 Button(onClick = {
-                    if (name.isNotBlank()) {
-                        onSaveSource(
-                            MicroEarningSource(
-                                id = editingSource?.id ?: 0L,
-                                name = name.trim(),
-                                description = desc.trim(),
-                                defaultKind = defaultKind
-                            )
-                        )
-                        showAddSource = false
-                        editingSource = null
+                    if (name.isBlank()) {
+                        srcErr = "Enter a platform or source name"
+                        return@Button
                     }
+                    onSaveSource(
+                        MicroEarningSource(
+                            id = editingSource?.id ?: 0L,
+                            name = name.trim(),
+                            description = desc.trim(),
+                            defaultKind = defaultKind
+                        )
+                    )
+                    showAddSource = false
+                    editingSource = null
                 }) { Text("Save") }
             },
             dismissButton = {
@@ -193,151 +198,152 @@ fun MicroEarningsScreen(
         )
     }
 
-    // Add Micro-Earning Entry Dialog
+    // Add Micro-Earning Entry Dialog (works in one step even when no sources exist yet!)
     if (showAddEntry) {
-        if (state.microSources.isEmpty()) {
-            AlertDialog(
-                onDismissRequest = { showAddEntry = false },
-                title = { Text("Add a Source First") },
-                text = { Text("Create your first micro-earning platform or source (for example, Survey App or Cashback) before logging an earning.") },
-                confirmButton = {
-                    Button(onClick = { showAddEntry = false; showAddSource = true }) { Text("Add Source") }
-                },
-                dismissButton = { TextButton(onClick = { showAddEntry = false }) { Text("Cancel") } }
-            )
-        } else {
-            var selectedSource by remember { mutableStateOf(state.microSources.first()) }
-            var title by remember { mutableStateOf("") }
-            var amountText by remember { mutableStateOf("") }
-            var pointsText by remember { mutableStateOf("") }
-            var kind by remember { mutableStateOf(selectedSource.defaultKind) }
-            var status by remember { mutableStateOf(MicroEarningStatus.RECEIVED) }
-            var notes by remember { mutableStateOf("") }
-            var err by remember { mutableStateOf<String?>(null) }
+        var sourceNameText by remember { mutableStateOf(state.microSources.firstOrNull()?.name.orEmpty()) }
+        var title by remember { mutableStateOf("") }
+        var amountText by remember { mutableStateOf("") }
+        var pointsText by remember { mutableStateOf("") }
+        var kind by remember { mutableStateOf(state.microSources.firstOrNull()?.defaultKind ?: MicroEarningKind.CASH) }
+        var status by remember { mutableStateOf(MicroEarningStatus.RECEIVED) }
+        var notes by remember { mutableStateOf("") }
+        var err by remember { mutableStateOf<String?>(null) }
 
-            AlertDialog(
-                onDismissRequest = { showAddEntry = false },
-                title = { Text("Log Micro-Earning") },
-                text = {
-                    Column(
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            "Kept strictly separate from your bank balance and savings.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text("Source", style = MaterialTheme.typography.labelMedium)
+        AlertDialog(
+            onDismissRequest = { showAddEntry = false },
+            title = { Text("Log Micro-Earning") },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        "Kept strictly separate from your bank balance and savings. Type a new source name or tap an existing one.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = sourceNameText,
+                        onValueChange = { sourceNameText = it; err = null },
+                        label = { Text("Source / Platform") },
+                        placeholder = { Text("e.g. Google Opinion Rewards, Surveys") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (state.microSources.isNotEmpty()) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             state.microSources.forEach { src ->
                                 FilterChip(
-                                    selected = selectedSource.id == src.id,
-                                    onClick = { selectedSource = src; kind = src.defaultKind },
+                                    selected = sourceNameText.trim().equals(src.name, ignoreCase = true),
+                                    onClick = { sourceNameText = src.name; kind = src.defaultKind; err = null },
                                     label = { Text(src.name, style = MaterialTheme.typography.labelSmall) }
                                 )
                             }
                         }
-                        Text("Type", style = MaterialTheme.typography.labelMedium)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            MicroEarningKind.entries.forEach { k ->
-                                FilterChip(
-                                    selected = kind == k,
-                                    onClick = { kind = k },
-                                    label = { Text(k.displayName, style = MaterialTheme.typography.labelSmall) }
-                                )
-                            }
-                        }
-                        if (kind == MicroEarningKind.REWARD_POINTS) {
-                            OutlinedTextField(
-                                value = pointsText,
-                                onValueChange = { pointsText = it.filter { c -> c.isDigit() }; err = null },
-                                label = { Text("Reward Points") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        } else {
-                            OutlinedTextField(
-                                value = amountText,
-                                onValueChange = { amountText = it; err = null },
-                                label = { Text("Amount (₹) — even ₹1 or ₹5") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                        OutlinedTextField(
-                            value = title,
-                            onValueChange = { title = it },
-                            label = { Text("Description (optional)") },
-                            placeholder = { Text("e.g. Short survey, Daily bonus") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Text("Status", style = MaterialTheme.typography.labelMedium)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            MicroEarningStatus.entries.forEach { s ->
-                                FilterChip(
-                                    selected = status == s,
-                                    onClick = { status = s },
-                                    label = { Text(s.displayName, style = MaterialTheme.typography.labelSmall) }
-                                )
-                            }
-                        }
-                        OutlinedTextField(
-                            value = notes,
-                            onValueChange = { notes = it },
-                            label = { Text("Notes (optional)") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     }
-                },
-                confirmButton = {
-                    Button(onClick = {
-                        if (kind == MicroEarningKind.REWARD_POINTS) {
-                            val pts = pointsText.toLongOrNull() ?: 0L
-                            if (pts <= 0L) {
-                                err = "Enter valid points"
-                                return@Button
-                            }
-                            onSaveEntry(
-                                MicroEarningEntry(
-                                    sourceId = selectedSource.id,
-                                    title = title.ifBlank { "${selectedSource.name} points" },
-                                    points = pts,
-                                    kind = kind,
-                                    status = status,
-                                    notes = notes.trim()
-                                )
+                    Text("Type", style = MaterialTheme.typography.labelMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MicroEarningKind.entries.forEach { k ->
+                            FilterChip(
+                                selected = kind == k,
+                                onClick = { kind = k; err = null },
+                                label = { Text(k.displayName, style = MaterialTheme.typography.labelSmall) }
                             )
-                            showAddEntry = false
-                        } else {
-                            val paise = CurrencyFormatter.parseRupeesToPaise(amountText) ?: 0L
-                            if (paise <= 0L) {
-                                err = "Enter a valid amount"
-                                return@Button
-                            }
-                            onSaveEntry(
-                                MicroEarningEntry(
-                                    sourceId = selectedSource.id,
-                                    title = title.ifBlank { "${selectedSource.name} earning" },
-                                    amountPaise = paise,
-                                    redeemedAsGiftCardValuePaise = if (kind == MicroEarningKind.GIFT_CARD || status == MicroEarningStatus.REDEEMED) paise else 0L,
-                                    kind = kind,
-                                    status = status,
-                                    notes = notes.trim()
-                                )
-                            )
-                            showAddEntry = false
                         }
-                    }) { Text("Save") }
-                },
-                dismissButton = { TextButton(onClick = { showAddEntry = false }) { Text("Cancel") } }
-            )
-        }
+                    }
+                    if (kind == MicroEarningKind.REWARD_POINTS) {
+                        OutlinedTextField(
+                            value = pointsText,
+                            onValueChange = { pointsText = it.filter { c -> c.isDigit() }; err = null },
+                            label = { Text("Reward Points") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        OutlinedTextField(
+                            value = amountText,
+                            onValueChange = { amountText = it; err = null },
+                            label = { Text("Amount (₹) — even ₹1 or ₹5") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    OutlinedTextField(
+                        value = title,
+                        onValueChange = { title = it },
+                        label = { Text("Description (optional)") },
+                        placeholder = { Text("e.g. Short survey, Daily bonus") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text("Status", style = MaterialTheme.typography.labelMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MicroEarningStatus.entries.forEach { s ->
+                            FilterChip(
+                                selected = status == s,
+                                onClick = { status = s },
+                                label = { Text(s.displayName, style = MaterialTheme.typography.labelSmall) }
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = notes,
+                        onValueChange = { notes = it },
+                        label = { Text("Notes (optional)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val cleanSource = sourceNameText.trim()
+                    if (cleanSource.isEmpty()) {
+                        err = "Enter a source or platform name"
+                        return@Button
+                    }
+                    val matching = state.microSources.firstOrNull { it.name.trim().equals(cleanSource, ignoreCase = true) }
+                    if (kind == MicroEarningKind.REWARD_POINTS) {
+                        val pts = pointsText.toLongOrNull() ?: 0L
+                        if (pts <= 0L) {
+                            err = "Enter valid points"
+                            return@Button
+                        }
+                        val entry = MicroEarningEntry(
+                            sourceId = matching?.id ?: 0L,
+                            title = title.trim().ifBlank { "$cleanSource points" },
+                            points = pts,
+                            kind = kind,
+                            status = status,
+                            notes = notes.trim()
+                        )
+                        if (matching != null) onSaveEntry(entry) else onSaveEntryWithSourceName(cleanSource, entry)
+                        showAddEntry = false
+                    } else {
+                        val paise = CurrencyFormatter.parseRupeesToPaise(amountText) ?: 0L
+                        if (paise <= 0L) {
+                            err = "Enter a valid amount greater than ₹0"
+                            return@Button
+                        }
+                        val entry = MicroEarningEntry(
+                            sourceId = matching?.id ?: 0L,
+                            title = title.trim().ifBlank { "$cleanSource earning" },
+                            amountPaise = paise,
+                            redeemedAsGiftCardValuePaise = if (kind == MicroEarningKind.GIFT_CARD || status == MicroEarningStatus.REDEEMED) paise else 0L,
+                            kind = kind,
+                            status = status,
+                            notes = notes.trim()
+                        )
+                        if (matching != null) onSaveEntry(entry) else onSaveEntryWithSourceName(cleanSource, entry)
+                        showAddEntry = false
+                    }
+                }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { showAddEntry = false }) { Text("Cancel") } }
+        )
     }
 
     // Redeem as Gift Card dialog

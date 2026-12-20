@@ -335,6 +335,21 @@ class FinanceRepository(
         return microDao.insertEntry(MicroEarningEntryEntity.fromDomain(entry))
     }
 
+    /** Creates the source if missing (case-insensitive) and logs the micro-earning atomically in one step. */
+    suspend fun saveMicroEntryWithSourceName(sourceName: String, entry: MicroEarningEntry): Long {
+        return database.withTransaction {
+            val clean = sourceName.trim()
+            val existing = microDao.getSources().firstOrNull { it.name.trim().equals(clean, ignoreCase = true) }
+            val sourceId = existing?.id ?: microDao.insertSource(
+                MicroEarningSourceEntity(
+                    name = clean,
+                    defaultKind = entry.kind
+                )
+            )
+            microDao.insertEntry(MicroEarningEntryEntity.fromDomain(entry.copy(sourceId = sourceId)))
+        }
+    }
+
     suspend fun updateMicroEntry(entry: MicroEarningEntry) {
         microDao.updateEntry(MicroEarningEntryEntity.fromDomain(entry))
     }

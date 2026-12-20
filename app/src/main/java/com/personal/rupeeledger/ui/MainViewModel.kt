@@ -180,6 +180,11 @@ class MainViewModel(val repository: FinanceRepository) : ViewModel() {
         _messages.tryEmit("Micro-earning saved")
     }
 
+    fun saveMicroEntryWithSourceName(sourceName: String, entry: MicroEarningEntry) = viewModelScope.launch {
+        repository.saveMicroEntryWithSourceName(sourceName, entry)
+        _messages.tryEmit("Micro-earning saved")
+    }
+
     fun deleteMicroEntry(entryId: Long) = viewModelScope.launch {
         repository.deleteMicroEntry(entryId)
         _messages.tryEmit("Micro-earning deleted")

@@ -291,6 +291,7 @@ fun RupeeLedgerRoot(viewModel: MainViewModel) {
                             onSaveSource = viewModel::saveMicroSource,
                             onDeleteSource = viewModel::deleteMicroSource,
                             onSaveEntry = viewModel::saveMicroEntry,
+                            onSaveEntryWithSourceName = viewModel::saveMicroEntryWithSourceName,
                             onDeleteEntry = viewModel::deleteMicroEntry,
                             onMarkReceived = viewModel::markMicroEntryReceived,
                             onRedeemGiftCard = viewModel::redeemMicroEntryAsGiftCard,
