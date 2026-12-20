@@ -591,6 +591,81 @@ function bindOnboarding() {
   });
 }
 
+/* ---------- Live minimal SVG mascots (Warm Minimal + Sage Green) ---------- */
+const MASCOTS = {
+  greeter: `<svg width="46" height="46" viewBox="0 0 48 48" class="buddy-bob buddy-blink" aria-hidden="true">
+    <path d="M24 12c0-5 5-8 9-7-1 5-4 8-9 7Z" fill="#68735c"/>
+    <path d="M24 14c-1-4-5-6-8-5 1 4 4 6 8 5Z" fill="#9aa68d"/>
+    <rect x="9" y="14" width="30" height="26" rx="13" fill="#e4e9d9" stroke="#68735c" stroke-width="1.8"/>
+    <ellipse class="eye" cx="18.5" cy="25.5" rx="2" ry="2.2" fill="#292b22"/>
+    <ellipse class="eye" cx="29.5" cy="25.5" rx="2" ry="2.2" fill="#292b22"/>
+    <circle cx="14.5" cy="29" r="2.2" fill="#d68d7d" opacity=".45"/>
+    <circle cx="33.5" cy="29" r="2.2" fill="#d68d7d" opacity=".45"/>
+    <path d="M20 30.5c1.5 2 6.5 2 8 0" fill="none" stroke="#292b22" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`,
+  mother: `<svg width="40" height="40" viewBox="0 0 44 44" class="buddy-sway buddy-blink" aria-hidden="true">
+    <circle cx="22" cy="23" r="15" fill="#fcfbf7" stroke="#5d5748" stroke-width="1.6"/>
+    <path d="M22 10c1-4 5-6 8-4-1 4-4 6-8 4Z" fill="#9a8b6b"/>
+    <ellipse class="eye" cx="17" cy="22" rx="1.7" ry="1.9" fill="#292b22"/>
+    <ellipse class="eye" cx="27" cy="22" rx="1.7" ry="1.9" fill="#292b22"/>
+    <path d="M18.5 27c1.6 1.8 5.4 1.8 7 0" fill="none" stroke="#5d5748" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`,
+  savings: `<svg width="40" height="40" viewBox="0 0 44 44" class="buddy-bob buddy-blink" aria-hidden="true">
+    <ellipse cx="22" cy="24" rx="15" ry="13" fill="#fcfbf7" stroke="#68735c" stroke-width="1.6"/>
+    <path d="M13 14c-2-3 1-5 4-2M31 14c2-3-1-5-4-2" fill="#e4e9d9" stroke="#68735c" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="22" cy="26" rx="4.5" ry="3.2" fill="#e4e9d9" stroke="#68735c" stroke-width="1.3"/>
+    <circle cx="20.6" cy="26" r=".8" fill="#68735c"/><circle cx="23.4" cy="26" r=".8" fill="#68735c"/>
+    <ellipse class="eye" cx="16.5" cy="20.5" rx="1.6" ry="1.8" fill="#292b22"/>
+    <ellipse class="eye" cx="27.5" cy="20.5" rx="1.6" ry="1.8" fill="#292b22"/>
+  </svg>`,
+  walletPal: (happy) => `<svg width="40" height="40" viewBox="0 0 44 44" class="buddy-float buddy-blink" aria-hidden="true">
+    <rect x="6" y="11" width="32" height="23" rx="8" fill="#ede6d8" stroke="#68735c" stroke-width="1.6"/>
+    <rect x="27" y="19" width="11" height="7" rx="3.5" fill="#e4e9d9" stroke="#68735c" stroke-width="1.4"/>
+    <circle cx="31" cy="22.5" r="1.1" fill="#68735c"/>
+    <ellipse class="eye" cx="14.5" cy="20" rx="1.6" ry="1.8" fill="#292b22"/>
+    <ellipse class="eye" cx="22.5" cy="20" rx="1.6" ry="1.8" fill="#292b22"/>
+    <path d="${happy ? 'M15 26c1.5 2 5.5 2 7 0' : 'M15 27.5c1.5-1.5 5.5-1.5 7 0'}" fill="none" stroke="${happy ? '#4c6b4e' : '#a35647'}" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`,
+  sprout: `<svg width="36" height="36" viewBox="0 0 40 40" class="buddy-sway" aria-hidden="true">
+    <rect x="8" y="24" width="24" height="10" rx="5" fill="#ede6d8" stroke="#68735c" stroke-width="1.4"/>
+    <path d="M20 24V14" stroke="#4c6b4e" stroke-width="2" stroke-linecap="round"/>
+    <path d="M20 16c-5-6-10-4-9 1 4 3 8 2 9-1Z" fill="#e4e9d9" stroke="#4c6b4e" stroke-width="1.4"/>
+    <path d="M20 14c4-6 10-5 9 1-4 3-7 2-9-1Z" fill="#68735c" opacity=".88"/>
+  </svg>`,
+  gift: `<svg width="36" height="36" viewBox="0 0 40 40" class="buddy-bob buddy-blink" aria-hidden="true">
+    <rect x="8" y="16" width="24" height="17" rx="5" fill="#fcfbf7" stroke="#5d5748" stroke-width="1.5"/>
+    <rect x="6" y="12" width="28" height="6" rx="3" fill="#e4e9d9" stroke="#5d5748" stroke-width="1.5"/>
+    <line x1="20" y1="12" x2="20" y2="33" stroke="#a35647" stroke-width="1.6" opacity=".7"/>
+    <path d="M20 12c-3-6-8-4-6 0M20 12c3-6 8-4 6 0" fill="none" stroke="#a35647" stroke-width="1.5" stroke-linecap="round"/>
+    <ellipse class="eye" cx="14.5" cy="24" rx="1.3" ry="1.5" fill="#292b22"/>
+    <ellipse class="eye" cx="25.5" cy="24" rx="1.3" ry="1.5" fill="#292b22"/>
+  </svg>`
+};
+
+let activeCardTips = {};
+let greeterMsgIdx = 0;
+function greeterLine(snap) {
+  const pool = [
+    snap.isReconciled ? 'Every rupee is balanced!' : 'Tap Reconcile to double-check!',
+    snap.totalSavings > 0 ? `Saved ${formatInr(snap.totalSavings)} safely!` : 'Tap any card to say hi!',
+    snap.spend.balance < 0 ? 'Careful — spending passed budget.' : 'Looking calm & organized today!',
+    'Small coins grow big over time.'
+  ];
+  return pool[greeterMsgIdx % pool.length];
+}
+
+function spawnSparkle(el, text = '✦') {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const s = document.createElement('span');
+  s.className = 'sparkle-burst';
+  s.textContent = text;
+  s.style.left = `${r.left + r.width / 2}px`;
+  s.style.top = `${r.top + 12}px`;
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 760);
+}
+
 /* ---------- Minimal monoline icons for Home ---------- */
 const HOME_ICONS = {
   leaf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
@@ -612,24 +687,29 @@ function renderHome(snap) {
 
   return `
   <div class="stack">
-    <div class="topbar">
-      <div>
+    <div class="topbar" style="align-items:flex-start">
+      <div style="flex:1;min-width:0">
         <h1>${state.prefs.profileName ? `Hello, ${esc(state.prefs.profileName)}` : 'RupeeLedger'}</h1>
         <p>${bank ? `${esc(bank.name)}${bank.accountSuffix ? '  •• ' + esc(bank.accountSuffix) : ''}  ·  Personal Ledger` : 'Calm Personal Finance'}</p>
+        <div class="speech-bubble" id="greeter-bubble">${esc(greeterLine(snap))}</div>
       </div>
-      <span class="pill ${snap.isReconciled ? 'pill-green' : 'pill-amber'}" style="cursor:pointer" data-nav="reconcile">
-        <span class="mini-dot-row"><span class="status-dot ${snap.isReconciled ? '' : 'warn'}"></span>${snap.isReconciled ? 'Balanced' : 'Check'}</span>
-      </span>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <span class="pill ${snap.isReconciled ? 'pill-green' : 'pill-amber'}" style="cursor:pointer" data-nav="reconcile">
+          <span class="mini-dot-row"><span class="status-dot ${snap.isReconciled ? '' : 'warn'}"></span>${snap.isReconciled ? 'Balanced' : 'Check'}</span>
+        </span>
+        <span class="buddy" id="greeter-buddy" title="Tap me!">${MASCOTS.greeter}</span>
+      </div>
     </div>
 
     <!-- A. Total Account Balance -->
-    <div class="card hero">
+    <div class="card hero" data-card-fun="hero" data-tip="Actual bank balance = Opening + Credits − Debits">
       <div class="card-head">
         <span class="eyebrow">Total Account Balance</span>
         <button class="btn-link" data-nav="reconcile">Reconcile</button>
       </div>
       <div class="amount-hero">${formatInr(snap.totalBank, true)}</div>
       <p class="card-sub">Actual tracked bank funds  ·  Excludes rewards &amp; pending earnings</p>
+      ${activeCardTips.hero ? `<div class="card-tip-pill">${esc(activeCardTips.hero)}</div>` : ''}
       <div class="sub-strip" id="act-alloc-unalloc">
         <span style="color:var(--muted)">Unallocated bank funds</span>
         <span style="font-weight:600;display:inline-flex;align-items:center;gap:6px">${formatInr(snap.unalloc.balance)} <span class="c-primary">⇄</span></span>
@@ -642,29 +722,31 @@ function renderHome(snap) {
 
     <!-- B. Total Gained & Total Spent -->
     <div class="grid-2">
-      <div class="card gained">
+      <div class="card gained" data-card-fun="gained" data-tip="${snap.totalGained > 0 ? `Net change: ${formatInr(snap.netChange, false, true)}` : 'Add income to watch this grow!'}">
         <div style="display:flex;align-items:center;gap:8px">
           <span class="badge-dot" style="background:color-mix(in srgb, var(--income) 14%, transparent);color:var(--income)">${HOME_ICONS.inArrow}</span>
           <span class="card-sub" style="font-weight:500">Total Gained</span>
         </div>
         <div class="amount-lg c-income" style="margin-top:14px">${formatInr(snap.totalGained)}</div>
         <div class="hint" style="margin-top:3px">Actual bank inflows</div>
+        ${activeCardTips.gained ? `<div class="card-tip-pill">${esc(activeCardTips.gained)}</div>` : ''}
       </div>
-      <div class="card spent">
+      <div class="card spent" data-card-fun="spent" data-tip="${snap.totalGained > 0 ? `${Math.round((snap.totalSpent / snap.totalGained) * 100)}% of gained spent` : 'Tap Expense to record spending'}">
         <div style="display:flex;align-items:center;gap:8px">
           <span class="badge-dot" style="background:color-mix(in srgb, var(--expense) 13%, transparent);color:var(--expense)">${HOME_ICONS.outArrow}</span>
           <span class="card-sub" style="font-weight:500">Total Spent</span>
         </div>
         <div class="amount-lg c-expense" style="margin-top:14px">${formatInr(snap.totalSpent)}</div>
         <div class="hint" style="margin-top:3px">Actual expenses</div>
+        ${activeCardTips.spent ? `<div class="card-tip-pill">${esc(activeCardTips.spent)}</div>` : ''}
       </div>
     </div>
 
     <!-- C. Mother's Savings (Soft Beige Protected Card) -->
-    <div class="card mother">
+    <div class="card mother" data-card-fun="mother" data-tip="Safely protected — never auto-spent!">
       <div class="card-head">
         <div class="card-title-group">
-          <div class="icon-box icon-box-soft" style="color:var(--mother)">${HOME_ICONS.leaf}</div>
+          <span class="buddy" data-hop="1">${MASCOTS.mother}</span>
           <div>
             <div style="display:flex;align-items:center;gap:6px"><span class="card-title">${esc(state.prefs.mothersLabel)}</span><span class="c-mother" style="display:inline-flex">${HOME_ICONS.shield}</span></div>
             <div class="card-sub">Protected savings  ·  Separate &amp; never pocket money</div>
@@ -677,14 +759,15 @@ function renderHome(snap) {
         <div class="stat"><div class="lbl">Contributions</div><div class="val c-income">${formatInr(snap.mothers.inP)}</div></div>
         <div class="stat" style="text-align:right"><div class="lbl">Withdrawals</div><div class="val">${formatInr(snap.mothers.outP)}</div></div>
       </div>
-      ${mGoal ? `<hr class="divider"><div style="cursor:pointer" data-nav="goals"><div class="row-kv" style="font-size:12px"><span class="k">Goal  ·  ${esc(mGoal.goal.name)}</span><span class="v c-mother">${Math.round(mGoal.pct * 100)}%</span></div><div class="progress-track" style="margin-top:5px;background:color-mix(in srgb, var(--surface) 65%, transparent)"><div class="progress-fill" style="width:${(mGoal.pct * 100).toFixed(1)}%;background:var(--mother)"></div></div></div>` : ''}
+      ${activeCardTips.mother ? `<div class="card-tip-pill">${esc(activeCardTips.mother)}</div>` : ''}
+      ${mGoal ? `<hr class="divider"><div style="cursor:pointer" data-nav="goals"><div class="row-kv" style="font-size:12px"><span class="k">Goal  ·  ${esc(mGoal.goal.name)}</span><span class="v c-mother">${Math.round(mGoal.pct * 100)}%</span></div><div class="progress-track" data-prog-tip="${Math.round(mGoal.pct * 100)}% saved · ${formatInr(mGoal.remaining)} to go" style="margin-top:5px;background:color-mix(in srgb, var(--surface) 65%, transparent)"><div class="progress-fill" style="width:${(mGoal.pct * 100).toFixed(1)}%;background:var(--mother)"></div></div></div>` : ''}
     </div>
 
     <!-- D. My Savings (Pale Sage Green Protected Card) -->
-    <div class="card savings">
+    <div class="card savings" data-card-fun="savings" data-tip="Your independent savings stash is growing!">
       <div class="card-head">
         <div class="card-title-group">
-          <div class="icon-box icon-box-soft" style="color:var(--primary)">${HOME_ICONS.jar}</div>
+          <span class="buddy" data-hop="1">${MASCOTS.savings}</span>
           <div>
             <div style="display:flex;align-items:center;gap:6px"><span class="card-title">${esc(state.prefs.mySavingsLabel)}</span><span class="c-primary" style="display:inline-flex">${HOME_ICONS.shield}</span></div>
             <div class="card-sub">Personal earnings  ·  Independent savings</div>
@@ -697,14 +780,15 @@ function renderHome(snap) {
         <div class="stat"><div class="lbl">Contributions</div><div class="val c-income">${formatInr(snap.mySav.inP)}</div></div>
         <div class="stat" style="text-align:right"><div class="lbl">Withdrawals</div><div class="val">${formatInr(snap.mySav.outP)}</div></div>
       </div>
-      ${myGoal ? `<hr class="divider"><div style="cursor:pointer" data-nav="goals"><div class="row-kv" style="font-size:12px"><span class="k">Goal  ·  ${esc(myGoal.goal.name)}</span><span class="v c-primary">${Math.round(myGoal.pct * 100)}%</span></div><div class="progress-track" style="margin-top:5px;background:color-mix(in srgb, var(--surface) 65%, transparent)"><div class="progress-fill" style="width:${(myGoal.pct * 100).toFixed(1)}%;background:var(--primary)"></div></div></div>` : ''}
+      ${activeCardTips.savings ? `<div class="card-tip-pill">${esc(activeCardTips.savings)}</div>` : ''}
+      ${myGoal ? `<hr class="divider"><div style="cursor:pointer" data-nav="goals"><div class="row-kv" style="font-size:12px"><span class="k">Goal  ·  ${esc(myGoal.goal.name)}</span><span class="v c-primary">${Math.round(myGoal.pct * 100)}%</span></div><div class="progress-track" data-prog-tip="${Math.round(myGoal.pct * 100)}% saved · ${formatInr(myGoal.remaining)} to go" style="margin-top:5px;background:color-mix(in srgb, var(--surface) 65%, transparent)"><div class="progress-fill" style="width:${(myGoal.pct * 100).toFixed(1)}%;background:var(--primary)"></div></div></div>` : ''}
     </div>
 
     <!-- E. Available to Spend (Warm Ivory + Muted Olive, No Blue) -->
-    <div class="card spending">
+    <div class="card spending" data-card-fun="spend" data-tip="${snap.spend.balance < 0 ? 'Over budget — savings stay untouched!' : `${Math.round(100 - spendPct)}% of allocation still safe to spend!`}">
       <div class="card-head">
         <div class="card-title-group">
-          <div class="icon-box" style="background:var(--olive-soft);color:var(--blue)">${HOME_ICONS.wallet}</div>
+          <span class="buddy" data-hop="1">${MASCOTS.walletPal(snap.spend.balance >= 0)}</span>
           <div>
             <div class="card-title">Available to Spend</div>
             <div class="card-sub">Everyday spending allocation</div>
@@ -713,7 +797,8 @@ function renderHome(snap) {
         <button class="btn-link" style="color:var(--blue)" id="act-add-spend">+ Allocate</button>
       </div>
       <div class="amount-lg ${snap.spend.balance < 0 ? 'c-expense' : 'c-blue'}" style="margin-top:16px">${formatInr(snap.spend.balance)}</div>
-      <div class="progress-track"><div class="progress-fill" style="width:${spendPct.toFixed(1)}%;background:${snap.spend.balance < 0 ? 'var(--expense)' : 'var(--blue)'}"></div></div>
+      <div class="progress-track" data-prog-tip="${Math.round(spendPct)}% used · ${formatInr(snap.spend.balance)} left"><div class="progress-fill" style="width:${spendPct.toFixed(1)}%;background:${snap.spend.balance < 0 ? 'var(--expense)' : 'var(--blue)'}"></div></div>
+      ${activeCardTips.spend ? `<div class="card-tip-pill">${esc(activeCardTips.spend)}</div>` : ''}
       <div class="stats-row">
         <div class="stat"><div class="lbl">Allocated</div><div class="val">${formatInr(snap.spend.inP)}</div></div>
         <div class="stat" style="text-align:center"><div class="lbl">Spent</div><div class="val c-expense">${formatInr(snap.spend.outP)}</div></div>
@@ -726,7 +811,7 @@ function renderHome(snap) {
     <div class="card linen clickable" data-nav="micro">
       <div class="card-head">
         <div class="card-title-group">
-          <div class="icon-box" style="background:var(--surface);color:var(--primary)">${HOME_ICONS.sprout}</div>
+          <span class="buddy">${MASCOTS.sprout}</span>
           <div>
             <div style="display:flex;align-items:center;gap:8px"><span class="card-title">Micro-Earnings</span><span class="pill pill-neutral">Off-Bank</span></div>
             <div class="card-sub">Wallet ${formatInr(snap.micro.wallet)}  ·  Pending ${formatInr(snap.micro.pending)}  ·  Lifetime ${formatInr(snap.micro.lifetime)}</div>
@@ -740,7 +825,7 @@ function renderHome(snap) {
     <div class="card mother clickable" style="padding:16px 18px;border-radius:20px" data-nav="wallets">
       <div class="card-head">
         <div class="card-title-group">
-          <div class="icon-box icon-box-soft" style="color:var(--mother)">${HOME_ICONS.wallet}</div>
+          <span class="buddy">${MASCOTS.gift}</span>
           <div>
             <div style="display:flex;align-items:center;gap:8px"><span class="card-title">Wallets &amp; Gift Cards</span><span class="pill pill-neutral">Off-Bank</span></div>
             <div class="card-sub">${(() => { const ws = calculateWalletSnapshot(); return `Total ${formatInr(ws.totalEligible)}  ·  ${ws.activeWalletCount} wallet(s)  ·  ${ws.activeCardCount} card(s)${ws.expiringSoonCount ? `  ·  ${ws.expiringSoonCount} expiring` : ''}`; })()}</div>
@@ -1242,9 +1327,57 @@ function bindInteractiveBars() {
       const id = col.dataset.barChart;
       const idx = Number(col.dataset.barIdx);
       selectedBars[id] = selectedBars[id] === idx ? null : idx;
+      spawnSparkle(col, '✦');
       render();
     });
   });
+  document.querySelectorAll('[data-prog-tip]').forEach((bar) => {
+    bar.addEventListener('click', (e) => {
+      e.stopPropagation();
+      spawnSparkle(bar, '●');
+      toast(bar.dataset.progTip);
+    });
+  });
+  document.querySelectorAll('[data-hop]').forEach((b) => {
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const svg = b.querySelector('svg') || b;
+      svg.classList.remove('buddy-hop');
+      void svg.offsetWidth;
+      svg.classList.add('buddy-hop');
+      spawnSparkle(b, '✦');
+    });
+  });
+  document.querySelectorAll('[data-card-fun]').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, input, select, [data-nav], [data-prog-tip]')) return;
+      const key = card.dataset.cardFun;
+      const tip = card.dataset.tip;
+      if (tip) {
+        activeCardTips[key] = activeCardTips[key] ? null : tip;
+        render();
+        const fresh = document.querySelector(`[data-card-fun="${key}"]`);
+        if (fresh) {
+          fresh.classList.add('pop-bounce');
+          const svg = fresh.querySelector('.buddy svg');
+          if (svg) svg.classList.add('buddy-hop');
+          spawnSparkle(fresh, '✦');
+        }
+      }
+    });
+  });
+  const gb = document.getElementById('greeter-buddy');
+  if (gb) {
+    gb.addEventListener('click', () => {
+      greeterMsgIdx++;
+      const snap = calculateSnapshot();
+      const bub = document.getElementById('greeter-bubble');
+      if (bub) bub.textContent = greeterLine(snap);
+      const svg = gb.querySelector('svg');
+      if (svg) { svg.classList.remove('buddy-hop'); void svg.offsetWidth; svg.classList.add('buddy-hop'); }
+      spawnSparkle(gb, '✦');
+    });
+  }
 }
 
 /* ---------- Event Binding ---------- */
@@ -1528,14 +1661,18 @@ function downloadText(filename, content, mime) {
 }
 
 /* ---------- Boot ---------- */
-// Auto-clear any stale offline service worker caches on local preview so updates appear immediately.
+// Ensure stale offline caches are always purged immediately so UI updates show on the first refresh.
 if ('serviceWorker' in navigator) {
+  if (window.caches) {
+    caches.keys()
+      .then((ks) => Promise.all(ks.filter((k) => k !== 'rupeeledger-web-v10').map((k) => caches.delete(k))))
+      .catch(() => {});
+  }
   const isLocalHost = ['localhost', '127.0.0.1'].includes(location.hostname) || /^10\.|^192\.168\./.test(location.hostname);
   if (isLocalHost) {
     navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
-    if (window.caches) caches.keys().then((ks) => ks.forEach((k) => caches.delete(k))).catch(() => {});
   } else {
-    navigator.serviceWorker.register('./sw.js?v=7').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=10').then((reg) => reg.update()).catch(() => {});
   }
 }
 render();

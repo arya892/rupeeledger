@@ -163,7 +163,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: var(--radius);
   padding: 20px;
   box-shadow: var(--shadow);
+  transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease, border-color .18s ease;
+  position: relative;
 }
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(41, 43, 34, 0.06);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--outline));
+}
+.card:active { transform: scale(0.988); }
 .card.hero { padding: 24px; border-radius: 26px; }
 .card.gained { background: var(--gained-soft); border-color: transparent; padding: 18px; border-radius: 22px; }
 .card.spent { background: var(--spent-soft); border-color: transparent; padding: 18px; border-radius: 22px; }
@@ -171,8 +179,83 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card.savings { background: var(--sage-soft); border-color: transparent; padding: 21px; }
 .card.spending { background: var(--surface); border-color: var(--outline); padding: 21px; }
 .card.linen { background: var(--surface-var); border-color: var(--outline); padding: 16px 18px; border-radius: 20px; }
-.card.clickable { cursor: pointer; transition: border-color .15s, opacity .15s; }
+.card.clickable { cursor: pointer; }
 .card.clickable:hover { border-color: var(--primary); }
+.card.pop-bounce { animation: cardPop .42s cubic-bezier(.34,1.56,.64,1); }
+@keyframes cardPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.975) translateY(2px); }
+  70% { transform: scale(1.012) translateY(-3px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* Live minimal SVG mascot animations (calm, organic, zero clutter) */
+.buddy {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; cursor: pointer; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.buddy svg { display: block; overflow: visible; }
+.buddy-bob { animation: buddyBob 3.2s ease-in-out infinite; }
+.buddy-sway { transform-origin: bottom center; animation: buddySway 3.8s ease-in-out infinite; }
+.buddy-float { animation: buddyFloat 4s ease-in-out infinite; }
+.buddy-blink .eye { transform-origin: center; animation: buddyBlink 4.6s ease-in-out infinite; }
+.buddy-hop { animation: buddyHop .48s cubic-bezier(.34,1.56,.64,1) !important; }
+.buddy-wave { animation: buddyWave 2.4s ease-in-out infinite; transform-origin: 78% 68%; }
+.speech-bubble {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--outline);
+  border-radius: 14px 14px 14px 4px; padding: 6px 11px;
+  font-size: 11.5px; font-weight: 500; color: var(--text);
+  margin-top: 6px; box-shadow: 0 3px 10px rgba(41, 43, 34, 0.05);
+  animation: popIn .25s cubic-bezier(.34,1.56,.64,1);
+}
+.card-tip-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--outline);
+  border-radius: 999px; padding: 4px 10px;
+  font-size: 11px; font-weight: 500; color: var(--primary);
+  margin-top: 10px;
+  animation: popIn .24s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes buddyBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes buddySway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3.5deg); }
+}
+@keyframes buddyFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(1.5deg); }
+}
+@keyframes buddyBlink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.1); }
+}
+@keyframes buddyHop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-8px) scale(1.1); }
+  65% { transform: translateY(0) scale(0.95); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes buddyWave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(-16deg); }
+  30% { transform: rotate(12deg); }
+  45% { transform: rotate(-10deg); }
+}
+.sparkle-burst {
+  position: fixed; pointer-events: none; z-index: 90;
+  font-size: 13px; color: var(--primary); font-weight: 700;
+  animation: floatUp .75s ease-out forwards;
+}
+@keyframes floatUp {
+  0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+  100% { transform: translate(-50%, -36px) scale(1.15); opacity: 0; }
+}
 
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .card-title-group { display: flex; align-items: center; gap: 12px; min-width: 0; }

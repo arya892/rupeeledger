@@ -1,5 +1,5 @@
-const CACHE = 'rupeeledger-web-v9';
-const ASSETS = ['./', './index.html', './styles.css?v=9', './wallets.js?v=9', './app.js?v=9', './manifest.json'];
+const CACHE = 'rupeeledger-web-v10';
+const ASSETS = ['./', './index.html', './styles.css?v=10', './wallets.js?v=10', './app.js?v=10', './manifest.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -17,7 +17,6 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Network-first so theme/app updates appear immediately; falls back to cache when offline.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (e.request.url.includes('app-debug.apk')) return;
