@@ -355,27 +355,40 @@ function renderLineChart(points, color) {
     </div>`;
 }
 
-function renderBarChart(bars, color) {
+let selectedBars = {};
+
+function renderBarChart(bars, color, chartId = 'default') {
   const max = Math.max(...bars.map((b) => b.value), 0);
-  if (!bars.length || max <= 0) return `<div class="empty"><div class="e-sub">No activity in this period</div></div>`;
-  const W = 520, H = 135;
-  const slot = W / bars.length;
-  const bw = Math.min(28, Math.max(8, slot * 0.56));
-  const rects = bars.map((b, i) => {
-    const x = i * slot + (slot - bw) / 2;
-    const h = (b.value / max) * (H - 10);
-    return `<rect x="${x.toFixed(1)}" y="6" width="${bw.toFixed(1)}" height="${H - 10}" rx="4" fill="var(--surface-var)" opacity="0.6"/>
-            <rect x="${x.toFixed(1)}" y="${(H - 4 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${color}"/>`;
-  }).join('');
-  return `
-    <div class="chart-wrap">
-      <svg viewBox="0 0 ${W} ${H}" style="height:135px">${rects}</svg>
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px">
-        <span>${esc(bars[0].label)}</span>
-        <span>${esc(bars[Math.floor(bars.length / 2)].label)}</span>
-        <span>${esc(bars[bars.length - 1].label)}</span>
+  if (!bars.length || max <= 0) return `<div class="empty"><div class="e-sub">No activity in this period yet — bars come alive as you add entries!</div></div>`;
+  const selIdx = selectedBars[chartId] ?? null;
+  const peakVal = max;
+  const totalVal = bars.reduce((s, b) => s + b.value, 0);
+  const sel = selIdx !== null && bars[selIdx] ? bars[selIdx] : null;
+  const isPeak = sel && sel.value === peakVal && peakVal > 0;
+  const calloutHtml = sel
+    ? `<div class="bar-callout active">
+        <span><strong>${esc(sel.label)}</strong> · ${formatInr(sel.value)} <span class="hint">(${totalVal > 0 ? Math.round((sel.value / totalVal) * 100) : 0}%)</span></span>
+        ${isPeak ? `<span class="bar-peak-tag">Peak</span>` : `<span class="hint">Tap to reset</span>`}
+      </div>`
+    : `<div class="bar-callout">
+        <span class="hint">Tap any bar to inspect exact amount</span>
+        <span style="font-weight:600;color:var(--text)">Total ${formatInr(totalVal)}</span>
+      </div>`;
+
+  const cols = bars.map((b, i) => {
+    const pct = Math.max(b.value > 0 ? 6 : 0, (b.value / max) * 100);
+    const isSel = selIdx === i;
+    const isDim = selIdx !== null && !isSel;
+    const delay = (i * 28).toFixed(0);
+    const showLbl = bars.length <= 8 || i % Math.ceil(bars.length / 7) === 0 || i === bars.length - 1 || isSel;
+    return `<div class="bar-col ${isSel ? 'selected' : ''} ${isDim ? 'dimmed' : ''}" data-bar-chart="${esc(chartId)}" data-bar-idx="${i}" title="${esc(b.label)}: ${formatInr(b.value)}">
+      <div class="bar-track">
+        <div class="bar-fill" style="height:${pct.toFixed(1)}%;background:${color};animation-delay:${delay}ms"></div>
       </div>
+      <span class="bar-lbl">${showLbl ? esc(b.label) : '&nbsp;'}</span>
     </div>`;
+  }).join('');
+  return `<div class="chart-wrap">${calloutHtml}<div class="bar-stage">${cols}</div></div>`;
 }
 
 function renderDonut(slices, centerLabel, centerValue) {
@@ -968,20 +981,20 @@ function renderAnalytics(snap) {
     const inc = state.transactions.filter((t) => t.type === 'INCOME');
     const byS = {};
     inc.forEach((t) => { const k = t.sourceOrMerchant || t.category; byS[k] = (byS[k] || 0) + t.amountPaise; });
-    body = `<div class="card"><div class="card-sub">Total Income</div><div class="amount-lg c-income" style="margin:4px 0 12px">${formatInr(snap.totalGained)}</div>${renderBarChart(makeBars(inc.map((t) => [t.timestamp, t.amountPaise])), '#4c6b4e')}</div>
+    body = `<div class="card"><div class="card-sub">Total Income</div><div class="amount-lg c-income" style="margin:4px 0 12px">${formatInr(snap.totalGained)}</div>${renderBarChart(makeBars(inc.map((t) => [t.timestamp, t.amountPaise])), '#4c6b4e', 'inc_bars')}</div>
       <div class="card"><div class="card-title" style="margin-bottom:10px">Income by Source</div>${renderDonut(Object.entries(byS).map(([k, v], i) => ({ label: k, value: v, color: palette[i % palette.length] })), 'Income', formatInr(snap.totalGained))}</div>`;
   } else if (analyticsTab === 'expenses') {
     const exp = state.transactions.filter((t) => t.type === 'EXPENSE');
     const byC = {};
     exp.forEach((t) => { byC[t.category] = (byC[t.category] || 0) + t.amountPaise; });
-    body = `<div class="card"><div class="card-sub">Total Expenses</div><div class="amount-lg c-expense" style="margin:4px 0 12px">${formatInr(snap.totalSpent)}</div>${renderBarChart(makeBars(exp.map((t) => [t.timestamp, t.amountPaise])), '#a35647')}</div>
+    body = `<div class="card"><div class="card-sub">Total Expenses</div><div class="amount-lg c-expense" style="margin:4px 0 12px">${formatInr(snap.totalSpent)}</div>${renderBarChart(makeBars(exp.map((t) => [t.timestamp, t.amountPaise])), '#a35647', 'exp_bars')}</div>
       <div class="card"><div class="card-title" style="margin-bottom:10px">Spending by Category</div>${renderDonut(Object.entries(byC).map(([k, v], i) => ({ label: k, value: v, color: palette[i % palette.length] })), 'Spent', formatInr(snap.totalSpent))}</div>`;
   } else if (analyticsTab === 'savings') {
     body = `<div class="card"><div class="card-title" style="margin-bottom:8px">${esc(state.prefs.mothersLabel)} Growth (30 Days)</div>${renderLineChart(bucketSeries('MOTHERS_SAVINGS'), '#9a8b6b')}</div>
       <div class="card"><div class="card-title" style="margin-bottom:8px">${esc(state.prefs.mySavingsLabel)} Growth (30 Days)</div>${renderLineChart(bucketSeries('MY_SAVINGS'), '#68735c')}</div>`;
   } else if (analyticsTab === 'micro') {
     const bars = makeBars(state.microEntries.filter((e) => e.kind === 'CASH' && e.status !== 'PENDING').map((e) => [e.timestamp, e.amountPaise]));
-    body = `<div class="card"><div class="card-title" style="margin-bottom:6px">Micro-Earnings Activity (14 Days)</div><div class="card-sub" style="margin-bottom:10px">Received: ${formatInr(snap.micro.received)} • Pending: ${formatInr(snap.micro.pending)}</div>${renderBarChart(bars, '#4c6b4e')}</div>
+    body = `<div class="card"><div class="card-title" style="margin-bottom:6px">Micro-Earnings Activity (14 Days)</div><div class="card-sub" style="margin-bottom:10px">Received: ${formatInr(snap.micro.received)} • Pending: ${formatInr(snap.micro.pending)}</div>${renderBarChart(bars, '#4c6b4e', 'micro_bars')}</div>
       <div class="card"><div class="card-title" style="margin-bottom:10px">Platform Breakdown</div>${renderDonut(snap.micro.sources.map((s, i) => ({ label: s.source.name, value: s.lifetimeCash, color: palette[i % palette.length] })), 'Lifetime', formatInr(snap.micro.lifetime))}</div>`;
   }
 
@@ -1223,8 +1236,20 @@ function openTxDetail(tx) {
   };
 }
 
+function bindInteractiveBars() {
+  document.querySelectorAll('[data-bar-chart]').forEach((col) => {
+    col.addEventListener('click', () => {
+      const id = col.dataset.barChart;
+      const idx = Number(col.dataset.barIdx);
+      selectedBars[id] = selectedBars[id] === idx ? null : idx;
+      render();
+    });
+  });
+}
+
 /* ---------- Event Binding ---------- */
 function bindPageHandlers(snap) {
+  bindInteractiveBars();
   if (route === 'wallets') { bindWalletHandlers(); return; }
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
   on('act-add-inc', () => openTxModal('INCOME'));

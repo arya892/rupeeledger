@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F0E7">
   <title>RupeeLedger — Wallets &amp; Gift Cards Preview</title>
-  <link rel="stylesheet" href="./styles.css?v=8">
+  <link rel="stylesheet" href="./styles.css?v=9">
   <style>
     .phone-frame { max-width: 440px; margin: 0 auto; padding: 18px 16px 28px; }
     .preview-banner { background: var(--sage-soft); color: var(--primary); font-size: 12px; font-weight: 500; text-align: center; padding: 8px 14px; border-radius: 999px; margin-bottom: 14px; }
@@ -87,18 +87,10 @@
         <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px"><span>19 Nov</span><span>04 Dec</span><span>19 Dec</span></div>
       </div>
 
-      <!-- Monthly Redemptions Bar Chart -->
+      <!-- Monthly Redemptions Interactive Bar Chart -->
       <div class="card">
         <div class="card-title" style="margin-bottom:10px">Monthly Redemptions</div>
-        <svg viewBox="0 0 360 110" style="width:100%;height:110px;display:block">
-          <rect x="35" y="10" width="36" height="86" rx="6" fill="var(--surface-var)"/>
-          <rect x="35" y="64" width="36" height="32" rx="6" fill="#a35647"/>
-          <rect x="160" y="10" width="36" height="86" rx="6" fill="var(--surface-var)"/>
-          <rect x="160" y="38" width="36" height="58" rx="6" fill="#a35647"/>
-          <rect x="285" y="10" width="36" height="86" rx="6" fill="var(--surface-var)"/>
-          <rect x="285" y="20" width="36" height="76" rx="6" fill="#a35647"/>
-        </svg>
-        <div style="display:flex;justify-content:space-around;font-size:11px;color:var(--muted);margin-top:4px"><span>Oct 26</span><span>Nov 26</span><span>Dec 26</span></div>
+        <div id="bars-root"></div>
       </div>
     </div>
   </div>
@@ -146,6 +138,32 @@
       document.querySelectorAll('[data-id]').forEach((el) => el.onclick = () => { sel = sel === el.dataset.id ? null : el.dataset.id; draw(); });
     }
     draw();
+
+    const barData = [
+      { label: 'Oct 26', value: 120 },
+      { label: 'Nov 26', value: 210 },
+      { label: 'Dec 26', value: 280 }
+    ];
+    let selBar = null;
+    function drawBars() {
+      const max = Math.max(...barData.map((b) => b.value));
+      const sum = barData.reduce((s, b) => s + b.value, 0);
+      const s = selBar !== null ? barData[selBar] : null;
+      const callout = s
+        ? `<div class="bar-callout active"><span><strong>${s.label}</strong> · ₹${s.value} <span class="hint">(${Math.round((s.value / sum) * 100)}%)</span></span>${s.value === max ? '<span class="bar-peak-tag">Peak</span>' : '<span class="hint">Tap to reset</span>'}</div>`
+        : `<div class="bar-callout"><span class="hint">Tap any bar to inspect</span><span style="font-weight:600">Total ₹${sum}</span></div>`;
+      const cols = barData.map((b, i) => {
+        const isSel = selBar === i;
+        const isDim = selBar !== null && !isSel;
+        return `<div class="bar-col ${isSel ? 'selected' : ''} ${isDim ? 'dimmed' : ''}" data-bi="${i}">
+          <div class="bar-track"><div class="bar-fill" style="height:${((b.value / max) * 100).toFixed(1)}%;background:#a35647;animation-delay:${i * 70}ms"></div></div>
+          <span class="bar-lbl">${b.label}</span>
+        </div>`;
+      }).join('');
+      document.getElementById('bars-root').innerHTML = `<div class="chart-wrap">${callout}<div class="bar-stage">${cols}</div></div>`;
+      document.querySelectorAll('[data-bi]').forEach((el) => el.onclick = () => { const i = Number(el.dataset.bi); selBar = selBar === i ? null : i; drawBars(); });
+    }
+    drawBars();
   </script>
 </body>
 </html>

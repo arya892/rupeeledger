@@ -314,9 +314,77 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .modal h3 { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 
-/* Charts */
+/* Charts — Interactive & tactile Warm Minimal */
 .chart-wrap { width: 100%; }
-.chart-wrap svg { width: 100%; display: block; }
+.chart-wrap svg { width: 100%; display: block; overflow: visible; }
+.bar-stage {
+  display: flex; align-items: flex-end; gap: 6px;
+  height: 158px; padding: 10px 4px 0;
+}
+.bar-col {
+  flex: 1; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end; gap: 6px;
+  cursor: pointer; min-width: 0; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bar-track {
+  position: relative; width: 100%; max-width: 30px; height: 128px;
+  border-radius: 10px; background: color-mix(in srgb, var(--surface-var) 82%, transparent);
+  display: flex; align-items: flex-end; overflow: hidden;
+  transition: transform .22s cubic-bezier(.34,1.56,.64,1), opacity .18s ease, box-shadow .18s ease;
+}
+.bar-col:hover .bar-track { transform: translateY(-3px) scaleX(1.06); }
+.bar-col.selected .bar-track {
+  transform: translateY(-5px) scaleX(1.1);
+  box-shadow: 0 6px 14px rgba(41, 43, 34, 0.14);
+}
+.bar-col.dimmed .bar-track { opacity: 0.34; }
+.bar-fill {
+  width: 100%; border-radius: 9px;
+  transform-origin: bottom;
+  animation: barGrow .55s cubic-bezier(.22,1.28,.36,1) both;
+  transition: filter .15s ease, height .28s ease;
+}
+.bar-col.selected .bar-fill { filter: brightness(1.06); }
+.bar-lbl {
+  font-size: 10.5px; color: var(--muted); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  transition: color .15s, font-weight .15s;
+}
+.bar-col.selected .bar-lbl { color: var(--text); font-weight: 600; }
+.bar-callout {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--surface-var); border: 1px solid var(--outline);
+  border-radius: 14px; padding: 8px 13px; margin-bottom: 8px;
+  font-size: 12.5px; min-height: 36px;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.bar-callout.active {
+  background: var(--sage-soft); border-color: var(--primary);
+  animation: popIn .22s cubic-bezier(.34,1.56,.64,1);
+}
+.bar-peak-tag {
+  font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--surface); color: var(--primary);
+}
+@keyframes barGrow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes popIn {
+  from { transform: scale(0.95); opacity: 0.6; }
+  to { transform: scale(1); opacity: 1; }
+}
+.progress-track {
+  width: 100%; height: 8px; border-radius: 999px;
+  background: var(--surface-var); overflow: hidden; margin-top: 12px;
+  cursor: pointer; transition: transform .18s cubic-bezier(.34,1.56,.64,1);
+}
+.progress-track:hover { transform: scaleY(1.22); }
+.progress-fill {
+  height: 100%; border-radius: 999px;
+  transition: width .45s cubic-bezier(.22,1.25,.36,1);
+}
 .donut-layout { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .donut-legend { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
 .legend-item { display: flex; align-items: center; gap: 8px; }

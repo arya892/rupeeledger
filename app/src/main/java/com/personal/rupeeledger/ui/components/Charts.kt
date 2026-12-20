@@ -1,7 +1,16 @@
 package com.personal.rupeeledger.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,12 +18,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,6 +43,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -169,7 +189,7 @@ fun SimpleBarChart(
     bars: List<ChartPoint>,
     barColor: Color,
     modifier: Modifier = Modifier,
-    heightDp: Int = 140
+    heightDp: Int = 148
 ) {
     val maxVal = bars.maxOfOrNull { it.valuePaise } ?: 0L
     if (bars.isEmpty() || maxVal <= 0L) {
@@ -180,7 +200,7 @@ fun SimpleBarChart(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                "No activity in this period",
+                "No activity yet — bars spring to life once you add entries!",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -188,34 +208,125 @@ fun SimpleBarChart(
         return
     }
 
+    val haptic = LocalHapticFeedback.current
+    var selectedIdx by remember(bars) { mutableStateOf<Int?>(null) }
+    val growth = remember(bars) { Animatable(0f) }
+    LaunchedEffect(bars) {
+        growth.snapTo(0f)
+        growth.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessLow)
+        )
+    }
+
+    val totalVal = bars.sumOf { it.valuePaise }
+    val selected = selectedIdx?.let { bars.getOrNull(it) }
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val pillBg = if (selected != null) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+
     Column(modifier = modifier.fillMaxWidth()) {
+        // Animated interactive callout pill above the bars
+        AnimatedContent(
+            targetState = selected,
+            transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(150)) },
+            label = "bar_callout"
+        ) { sel ->
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = pillBg,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (sel != null) {
+                        val pct = if (totalVal > 0L) ((sel.valuePaise.toDouble() / totalVal.toDouble()) * 100).toInt() else 0
+                        Text(
+                            text = "${sel.label}  ·  ${CurrencyFormatter.formatInr(sel.valuePaise)} ($pct%)",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        if (sel.valuePaise == maxVal) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.surface
+                            ) {
+                                Text(
+                                    "Peak",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                        } else {
+                            Text(
+                                "Tap to reset",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        Text(
+                            "Tap any bar to inspect",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            "Total ${CurrencyFormatter.formatInr(totalVal)}",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(heightDp.dp)
+                .pointerInput(bars) {
+                    detectTapGestures { offset ->
+                        val slotW = size.width / bars.size.toFloat()
+                        val idx = (offset.x / slotW).toInt().coerceIn(0, bars.lastIndex)
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        selectedIdx = if (selectedIdx == idx) null else idx
+                    }
+                }
         ) {
             val slotW = size.width / bars.size.toFloat()
-            val barW = (slotW * 0.56f).coerceIn(6f, 44f)
-            val topPad = 8f
+            val baseBarW = (slotW * 0.58f).coerceIn(8f, 48f)
+            val topPad = 14f
             val chartH = (size.height - topPad).coerceAtLeast(1f)
+            val anim = growth.value
 
             bars.forEachIndexed { i, pt ->
+                val isSel = selectedIdx == i
+                val isDim = selectedIdx != null && !isSel
+                val barW = if (isSel) (baseBarW * 1.14f).coerceAtMost(slotW * 0.88f) else baseBarW
                 val x = i * slotW + (slotW - barW) / 2f
+                val lift = if (isSel) 6f else 0f
+
                 drawRoundRect(
-                    color = trackColor.copy(alpha = 0.55f),
-                    topLeft = Offset(x, topPad),
+                    color = trackColor.copy(alpha = if (isDim) 0.3f else 0.62f),
+                    topLeft = Offset(x, topPad - lift),
                     size = Size(barW, chartH),
-                    cornerRadius = CornerRadius(6f, 6f)
+                    cornerRadius = CornerRadius(10f, 10f)
                 )
                 val fraction = (pt.valuePaise.toFloat() / maxVal.toFloat()).coerceIn(0f, 1f)
-                val barH = chartH * fraction
+                val barH = (chartH * fraction * anim).coerceAtLeast(if (pt.valuePaise > 0L) 6f * anim else 0f)
                 if (barH > 0f) {
                     drawRoundRect(
-                        color = barColor,
-                        topLeft = Offset(x, topPad + chartH - barH),
+                        color = if (isDim) barColor.copy(alpha = 0.32f) else barColor,
+                        topLeft = Offset(x, topPad - lift + chartH - barH),
                         size = Size(barW, barH),
-                        cornerRadius = CornerRadius(6f, 6f)
+                        cornerRadius = CornerRadius(10f, 10f)
                     )
                 }
             }
@@ -231,7 +342,8 @@ fun SimpleBarChart(
                     Text(
                         text = pt.label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (selectedIdx == idx) FontWeight.Bold else FontWeight.Normal,
+                        color = if (selectedIdx == idx) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1
                     )
                 }

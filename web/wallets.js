@@ -267,7 +267,7 @@ function renderWalletsPage() {
         <div class="chips" style="margin-bottom:10px">${['WEEKLY', 'MONTHLY', 'YEARLY', 'ALL'].map((r) => `<button class="chip ${walletAnalyticsRange === r ? 'active' : ''}" data-war="${r}">${r[0] + r.slice(1).toLowerCase()}</button>`).join('')}</div>
         ${renderLineChart(linePts, '#68735c')}
       </div>
-      <div class="card"><div class="card-title" style="margin-bottom:8px">Monthly Redemptions</div>${renderBarChart(barPts, '#a35647')}</div>
+      <div class="card"><div class="card-title" style="margin-bottom:8px">Monthly Redemptions</div>${renderBarChart(barPts, '#a35647', 'wallet_redemptions')}</div>
       <div class="card"><div class="card-title" style="margin-bottom:10px">Current Distribution</div>${renderInteractiveWalletDonut(ws)}</div>`;
   }
 

@@ -1,5 +1,5 @@
-const CACHE = 'rupeeledger-web-v8';
-const ASSETS = ['./', './index.html', './styles.css?v=8', './wallets.js?v=8', './app.js?v=8', './manifest.json'];
+const CACHE = 'rupeeledger-web-v9';
+const ASSETS = ['./', './index.html', './styles.css?v=9', './wallets.js?v=9', './app.js?v=9', './manifest.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
